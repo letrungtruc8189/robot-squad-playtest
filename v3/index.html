@@ -6,7 +6,7 @@ canvas{flex:1;min-height:0;width:100%;object-fit:contain;touch-action:none}
 #over{position:absolute;inset:0;background:#0b1220f2;display:none;flex-direction:column;justify-content:center;gap:10px;padding:24px;text-align:center}
 #over h2{margin:0 0 6px;font-size:22px}#over button{min-height:58px;font-size:16px}#over p{margin:0;color:#cbd5e1;white-space:pre-line}
 #hud{position:absolute;left:0;right:0;bottom:2px;font-size:10px;color:#64748b;text-align:center;pointer-events:none}
-</style><meta name="robots" content="noindex"><meta name="theme-color" content="#0b1220"><link rel="icon" href="art/P.png"><script>window.PLAYTEST=true</script><style>.eq{display:flex;align-items:center;justify-content:center;gap:4px;font-size:24px;font-weight:900}.eq img{width:58px;height:58px;object-fit:contain}.eq span{color:#4ade80}.bar{position:relative;height:26px;width:240px;margin:14px auto 34px;border:3px solid #e2e8f0;border-radius:10px;background:linear-gradient(90deg,#020617 50%,#a16207 50% 82%,#fde047 82%)}.bar i{position:absolute;left:88%;top:-7px;width:6px;height:34px;background:#fff}.bar b{position:absolute;left:84%;top:18px;font-size:32px}</style><title>Bản thử: Biệt Đội 2, cướp chiêu</title></head><body><div id="app"><div id="top"><div id="stat"></div><button id="mu">🔊</button><button id="re">Chơi lại</button></div><canvas id="c"></canvas><div id="over"></div><div id="hud"></div></div>
+</style><meta name="robots" content="noindex"><meta name="theme-color" content="#0b1220"><link rel="icon" href="art/P.png"><script>window.PLAYTEST=true</script><style>.eq{display:flex;align-items:center;justify-content:center;gap:4px;font-size:24px;font-weight:900}.eq img{width:58px;height:58px;object-fit:contain}.eq span{color:#4ade80}.bar{position:relative;height:26px;width:240px;margin:14px auto 34px;border:3px solid #e2e8f0;border-radius:10px;background:linear-gradient(90deg,#020617 50%,#a16207 50% 82%,#fde047 82%)}.bar i{position:absolute;left:88%;top:-7px;width:6px;height:34px;background:#fff}.bar b{position:absolute;left:84%;top:18px;font-size:32px}.ahead img{width:44px;height:44px}.ahead span{font-size:16px}.ahead i{width:14px}</style><title>Bản thử: Biệt Đội 2, cướp chiêu</title></head><body><div id="app"><div id="top"><div id="stat"></div><button id="mu">🔊</button><button id="re">Chơi lại</button></div><canvas id="c"></canvas><div id="over"></div><div id="hud"></div></div>
 <script id="logic">
 // chữ: tt(việt, anh). Bản thử mặc định tiếng Việt; bản playtest theo ngôn ngữ trình duyệt; ?lang=en|vi để ép
 const PLAYTEST=typeof window!=='undefined'&&!!window.PLAYTEST,QS=typeof location!=='undefined'?new URLSearchParams(location.search):null;
@@ -137,7 +137,7 @@ function pick(g,i){if(g.phase!=='pick')return;const k=g.opts[i][0];if(k==='heal'
 </script><script>
 // ey: tâm thân (0..1) | quái: cy tâm, r bán kính thân
 window.ART={P:{ey:.585},F:{ey:.585},I:{ey:.585},PF:{ey:.585},PI:{ey:.6},FI:{ey:.52},PFI:{ey:.54},
-'mod-G':{},'mod-S':{},'mod-N':{},'foe-n':{cy:.51,r:.35},'foe-a':{cy:.525,r:.38},'foe-s':{cy:.54,r:.3},'foe-e':{cy:.527,r:.28},'foe-B':{cy:.56,r:.31}};for(const k in ART)ART[k].src='art/'+k+'.png';ART['foe-f']={cy:.51,r:.35,src:'art/foe-n.png'}</script><script>// Phần vẽ, âm thanh và khung chung cho hai bản thử. Dùng xong bỏ.
+'mod-G':{},'mod-S':{},'mod-N':{},'foe-n':{cy:.51,r:.35},'foe-a':{cy:.525,r:.38},'foe-s':{cy:.54,r:.3},'foe-f':{cy:.63,r:.25},'foe-e':{cy:.527,r:.28},'foe-B':{cy:.56,r:.31}};for(const k in ART)ART[k].src='art/'+k+'.png';</script><script>// Phần vẽ, âm thanh và khung chung cho hai bản thử. Dùng xong bỏ.
 const $=i=>document.getElementById(i),cv=$('c'),X=cv.getContext('2d'),W=400,H=690;cv.width=W*2;cv.height=H*2;X.scale(2,2);
 X.imageSmoothingQuality='high';
 const COL={P:'#3b82f6',F:'#f97316',I:'#22d3ee',X:'#64748b'};
@@ -311,33 +311,57 @@ function musicTick(){const c=A.c,S=60/120/4;if(c.state!=='running')return;if(A.n
   A.step++;A.next+=S}}
 // ---- gọi mỗi khung hình ----
 function audioFrame(){if(!A.c)return;const h=proto.g,t=A.c.currentTime;A.master.gain.setTargetAtTime(mute?0:VOL.master,t,.015);
- for(const m in A.loops)A.loops[m].gain.setTargetAtTime(h.phase==='fight'&&!proto.teach&&h.fx.some(f=>f.u&&f.t>.05&&(f.sh===m||(f.tw&&m==='FI')))?1:0,t,.05);
+ for(const m in A.loops)A.loops[m].gain.setTargetAtTime(h.phase==='fight'&&!proto.teach&&!proto.show&&h.fx.some(f=>f.u&&f.t>.05&&(f.sh===m||(f.tw&&m==='FI')))?1:0,t,.05);
  if(h.phase==='fight')for(const u of h.units)if(u.m.length>1){const p=perfectAt(h);if(u.heat>=p&&!u.rdy){u.rdy=1;sfx('ready')}if(u.heat<p)u.rdy=0;if(u.heat>.93)sfx('warn')}
  if(A.ph!==h.phase||A.gm!==h){if(A.gm===h){if(h.phase==='pick'||h.phase==='won')sfx('clear');if(h.phase==='lost')sfx('lost')}A.ph=h.phase;A.gm=h}
  if(A.wv!==h.wave){A.wv=h.wave;sfx('wave')}
  for(const e of h.foes)if(e.k==='B'&&!e.rr&&e.y>0){e.rr=1;sfx('roar')}}
 </script><script>
-let g=newGame(),d=null;window.proto={get g(){return g},get teach(){return teach}};
+let g=newGame(),d=null;window.proto={get g(){return g},get teach(){return teach},get show(){return show},get know(){return know}};
 // Dạy tách: robot nóng tới vùng đẹp thì trận dừng, chờ chạm. Hiện lần đầu, và hiện lại sau khi để quá nhiệt.
 // Tự tay tách đủ TEACH_MAX lần trong phiên thì chỉ còn nhắc nhẹ, không dừng trận nữa.
 const TEACH_MAX=3,TEACH_HOLD=5;let teach=null,hands=0,remind=true,seen={g,split:0,over:0};
 function lesson(){const L=g.log;if(seen.g!==g)seen={g,split:0,over:0};
  if(L.over>seen.over)remind=true;if(L.split>seen.split){hands+=L.split-seen.split;remind=false}seen.split=L.split;seen.over=L.over;
  if(teach&&(!g.units.includes(teach)||g.phase!=='fight'))teach=null;
- if(!teach&&remind&&hands<TEACH_MAX&&g.phase==='fight'&&!(d&&d.mv)){const u=g.units.find(u=>u.m.length>1&&u.heat>=perfectAt(g));if(!u)return;
+ if(!teach&&!show&&remind&&hands<TEACH_MAX&&g.phase==='fight'&&!(d&&d.mv)){const u=g.units.find(u=>u.m.length>1&&u.heat>=perfectAt(g));if(!u)return;
   // giữ nhiệt tối đa TEACH_HOLD giây để chờ có quái, cho cú nổ đầu tiên không nổ vào chỗ trống
   const on=e=>M3(u)||e.s===side(u),n=g.foes.filter(e=>on(e)&&e.y>40).length;if(u.hold===undefined){u.hold=g.total;
    if(!hands)for(let i=0;i<8;i++)g.q.push({t:g.t+i*.09,k:'s',s:side(u)})} // lần đầu trong phiên: một bầy nhỏ ùa ra để cú nổ quét sạch
   if(n<(hands?3:6)&&g.q.some(on)&&g.total-u.hold<TEACH_HOLD){u.heat=perfectAt(g);return}
   teach=u;d=null}}
+// Dạy khắc chế, ba nấc giảm dần. (1) Lần đầu gặp một loại quái: trận dừng, tay mẫu chỉ hai robot cần nhập, người chơi tự kéo.
+// Ai đã tự nhập đúng thì không dừng. (2) Các lần sau chỉ làm sáng hai robot và quái. (3) Nhập đúng đủ KNOW lần thì thôi nhắc.
+// Chỉ nhớ trong phiên: tải lại trang là người mới, để đưa máy cho người khác chơi thử.
+const KNOW=3,WHO=tt({s:'BẦY ĐÔNG!',a:'GIÁP DÀY!',f:'CHẠY NHANH!'},{s:'A SWARM!',a:'THICK ARMOR!',f:'FAST ONES!'});let show=null,know={},idle=0,kd={g,f:{}};
+const pair=m=>{const r=[...m].map(k=>g.units.find(u=>u.m===k));return r.every(Boolean)?r:null};
+function guide(dt){if(kd.g!==g){kd={g,f:{}};show=null}
+ for(const k in BEST){const n=g.log.forms[BEST[k]]||0;if(n>(kd.f[k]||0)&&g.wave>1&&g.foes.some(e=>kind(e)===k))know[k]=(know[k]||0)+1;kd.f[k]=n}
+ if(show&&(g.phase!=='fight'||!pair(BEST[show.k])))show=null;
+ if(!show&&!teach&&g.phase==='fight'&&g.wave>1&&!(d&&d.mv))for(const e of g.foes)if(BEST[e.k]&&!know[e.k]&&e.y>62){const r=pair(BEST[e.k]);if(!r)continue;show={k:e.k,s:e.s};for(const u of r)u.lock=u.stun=0;d=null;idle=0;break}
+ idle=nudge()?idle+dt:0}
+// loại quái đang đi đầu mà người chơi đã học nhưng chưa thuộc, và cả ba robot đang rảnh
+function nudge(){if(show||teach||g.phase!=='fight'||g.wave<2||g.stars>=STARS||g.units.some(u=>u.m.length>1||u.lock>0||u.stun>0))return null;
+ const e=g.foes.filter(e=>BEST[kind(e)]&&e.y>30).sort((a,b)=>b.y-a.y)[0],k=e&&kind(e);return k&&know[k]&&know[k]<KNOW?k:null}
+// bước kéo mẫu: robot phải về đúng hàng có quái. Cả hai đều ở hàng kia thì chỉ dời một con sang trước
+function showMove(){const r=pair(BEST[show.k]),o=r.find(u=>side(u)===show.s);if(o)return{r,a:r.find(u=>u!==o),to:o.pad};
+ return{r,a:r[0],to:[0,1].map(i=>show.s*2+i).find(p=>!g.units.some(u=>u.pad===p))}}
+function showDrop(u,p){const{r,to}=showMove(),o=g.units.find(x=>x.pad===p);if(p<0||p>>1!==show.s||o===u)return;if(o?r.includes(o):p===to)drop(g,u,p)}
+function sum(m,k,y,z){pic(m[0],64,y,z);T('+',103,y,24,'#fff',900);pic(m[1],142,y,z);T('→',184,y,24,'#fff',900);pic(m,232,y,z*1.15);T('✔',286,y,22,'#4ade80',900);mini(k,332,y,z*.95)}
+function showDraw(){const m=BEST[show.k],{r,a,to}=showMove(),t=performance.now()/1000,F=g.foes.filter(e=>e.k===show.k),low=Math.max(...F.map(e=>e.y)),py=low>165&&low<400?30:205,q=(t%1.6)/1.6;
+ X.fillStyle='#020617c8';X.fillRect(0,0,W,H);for(const e of F){foe(e);ring(SIDEX[e.s]+e.dx,e.y,e.r+7+Math.sin(t*8)*3,4,'#fde047')}
+ box(26,py,348,140,18,'#0f172a','#fde047',3);T(WHO[show.k],200,py+30,26,'#fde047',900);sum(m,show.k,py+90,62);T(r.some(u=>side(u)===show.s)?tt('Kéo để nhập 👇','Drag to merge 👇'):tt('Kéo sang hàng có quái 👇','Move to the lane with foes 👇'),200,440,26,'#fff',900,'#0b1220');
+ for(const p of new Set([...r.map(u=>u.pad),to]))box(p*100+6,552,88,104,16,'#1e293b',p===to?'#fde047':'#94a3b8',p===to?4:2);
+ const dr=d&&d.u&&d.mv;for(const u of r)if(!(dr&&d.u===u))unit(u,PADX[u.pad],612);if(dr)return unit(d.u,d.x,d.y-26);
+ const k=Math.min(1,Math.max(0,(q-.15)/.6)),e=k*k*(3-2*k);X.globalAlpha=q>.88?(1-q)/.12:1;T('👆',PADX[a.pad]+(PADX[to]-PADX[a.pad])*e+6,628,44);X.globalAlpha=1}
+// wave tới có quái gì, dạng nào khắc: xem lúc nghỉ, không phải nghĩ giữa trận
+const ahead=w=>[...new Set((WAVES[w]||[]).flatMap(q=>q[1]==='B'?(w<GOAL?['a']:['a','f','s']):BEST[q[1]]?[q[1]]:[]))];
 $('re').textContent=tt('Chơi lại','Restart');document.documentElement.lang=EN?'en':'vi';if(PLAYTEST)document.title=tt('Biệt Đội Robot','Robot Squad');
 $('re').onclick=()=>{g=newGame();d=teach=null};$('mu').onclick=()=>{mute=!mute;$('mu').textContent=mute?'🔇':'🔊'};
-// quái chạy nhanh: tạm nhuộm cam quái thường, chưa có hình riêng
-function fastArt(){const A=ARTS['foe-f'];if(!A||A.done)return;const k=document.createElement('canvas'),q=k.getContext('2d');k.width=A.i.width;k.height=A.i.height;q.drawImage(A.i,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.6;q.fillStyle='#f97316';q.fillRect(0,0,k.width,k.height);A.i=k;A.done=1}
 const mini=(k,x,y,z)=>{const A=ARTS['foe-'+k];if(A)X.drawImage(A.i,x-z/2,y-z/2,z,z)};
 const pic=(m,x,y,z)=>{const A=ARTS[m];if(A)X.drawImage(A.i,x-z/2,y-z/2,z,z)};
 const WORST=Object.fromEntries(Object.entries(CT).map(([m,c])=>[m,'saf'.split('').find(k=>c[k]<1)])),GOOD=Object.fromEntries(Object.entries(BEST).map(([k,m])=>[m,k]));
-function foe(e){const x=SIDEX[e.s]+e.dx;if(e.k==='f'){X.save();X.strokeStyle='#fdba74';X.lineCap='round';for(let i=-1;i<2;i++){const l=14+(performance.now()/40+i*9+e.id*5)%16;X.globalAlpha=.6;X.lineWidth=3;X.beginPath();X.moveTo(x+i*9,e.y-16);X.lineTo(x+i*9,e.y-16-l);X.stroke()}X.restore()}
+function foe(e){const x=SIDEX[e.s]+e.dx;if(e.k==='f'){X.save();X.strokeStyle='#c4b5fd';X.lineCap='round';for(let i=-1;i<2;i++){const l=14+(performance.now()/40+i*9+e.id*5)%16;X.globalAlpha=.6;X.lineWidth=3;X.beginPath();X.moveTo(x+i*9,e.y-16);X.lineTo(x+i*9,e.y-16-l);X.stroke()}X.restore()}
  if(e.sq>0){const k=e.sq/.14;X.save();X.translate(x,e.y);X.scale(1+.3*k,1-.3*k);X.translate(-x,-e.y);foeDraw(e,x);X.restore()}else foeDraw(e,x);
  if(e.k==='B'&&e.as){const by=Math.max(24,e.y-35);box(x-72,by-17,34,34,17,'#0b1220','#fde047',2);mini(e.as,x-55,by,34)}}
 // kéo robot này lên robot kia: con nào dạng sắp nhập khắc được thì sáng lên, con nào nó yếu thì tối đi
@@ -349,11 +373,11 @@ const starX=i=>172+i*28;function stars(){const full=g.stars>=STARS,t=performance
  if(full&&!g.units.some(M3)){for(const u of g.units){X.globalAlpha=.45+.35*Math.sin(t*6);ring(PADX[u.pad],606,48,4,'#fde047');X.globalAlpha=1}}}
 // lọt nhiều một loại quái mà chưa dùng dạng khắc nó: hiện phép cộng bằng hình trong vài giây
 let tip={g:null};function help(){if(tip.g!==g)tip={g,seen:{},t:0,k:null};const now=g.total;for(const k in BEST){const n=(g.leak[k]||0);if(n-(tip.seen[k]||0)>=2){tip.seen[k]=n;if(!g.log.forms[BEST[k]]||n>=4){tip.k=k;tip.t=now+6}}}
- if(now<tip.t&&tip.k&&!teach){const m=BEST[tip.k];box(50,40,300,72,16,'#020617e6','#fde047',3);pic(m[0],90,76,56);T('+',124,76,26,'#fff',900);pic(m[1],158,76,56);T('→',196,76,26,'#fff',900);pic(m,236,76,62);T('✔',276,76,24,'#4ade80',900);mini(tip.k,314,76,50)}}
+ if(now<tip.t&&tip.k&&!teach&&!show){const m=BEST[tip.k];box(50,40,300,72,16,'#020617e6','#fde047',3);pic(m[0],90,76,56);T('+',124,76,26,'#fff',900);pic(m[1],158,76,56);T('→',196,76,26,'#fff',900);pic(m,236,76,62);T('✔',276,76,24,'#4ade80',900);mini(tip.k,314,76,50)}}
 const padAt=(x,y)=>y<520||y>H||x<0||x>=W?-1:Math.floor(x/100);
-cv.onpointerdown=e=>{const[x,y]=pos(e);if(teach){if(y>480&&Math.abs(x-PADX[teach.pad])<62)split(g,teach);return}if(g.phase==='loot'){if(x>110&&x<290&&y>440&&y<485)return skip(g);const t=g.units.find(u=>u.pad===padAt(x,y));if(t||Math.hypot(x-200,y-250)<60)d={orb:1,x,y,mv:0};return}const u=g.units.find(u=>u.pad===padAt(x,y));if(u&&g.phase==='fight')d={u,x,y,sx:x,sy:y,mv:0}};
+cv.onpointerdown=e=>{const[x,y]=pos(e);if(teach){if(y>480&&Math.abs(x-PADX[teach.pad])<62)split(g,teach);return}if(g.phase==='loot'){if(x>110&&x<290&&y>440&&y<485)return skip(g);const t=g.units.find(u=>u.pad===padAt(x,y));if(t||Math.hypot(x-200,y-250)<60)d={orb:1,x,y,mv:0};return}const u=g.units.find(u=>u.pad===padAt(x,y));if(u&&g.phase==='fight'&&(!show||pair(BEST[show.k]).includes(u)))d={u,x,y,sx:x,sy:y,mv:0}};
 window.onpointermove=e=>{if(!d)return;[d.x,d.y]=pos(e);if(!d.mv&&Math.hypot(d.x-d.sx,d.y-d.sy)>12){d.mv=1;sfx('grab')}};
-window.onpointerup=e=>{if(!d)return;[d.x,d.y]=pos(e);const q=d;d=null;if(q.mv)sfx('put');if(q.orb){const t=g.units.find(u=>u.pad===padAt(q.x,q.y));if(t)give(g,t.m);return}if(!g.units.includes(q.u)||g.phase!=='fight')return;if(!q.mv)split(g,q.u);else{const p=padAt(q.x,q.y);if(p>=0)drop(g,q.u,p)}};
+window.onpointerup=e=>{if(!d)return;[d.x,d.y]=pos(e);const q=d;d=null;if(q.mv)sfx('put');if(q.orb){const t=g.units.find(u=>u.pad===padAt(q.x,q.y));if(t)give(g,t.m);return}if(!g.units.includes(q.u)||g.phase!=='fight')return;if(show){if(q.mv)showDrop(q.u,padAt(q.x,q.y))}else if(!q.mv)split(g,q.u);else{const p=padAt(q.x,q.y);if(p>=0)drop(g,q.u,p)}};
 window.onpointercancel=()=>d=null;
 function draw(){
  for(const s of[0,1])box(s*200+4,0,192,BASE,12,s?'#111c31':'#14213a');
@@ -369,7 +393,7 @@ function draw(){
  // tia gắn với robot: kéo thì đi theo, đổi ô/nhập/tách/choáng thì tắt ngay
  for(const f of g.fx)if(f.u){const off=!g.units.includes(f.u)||f.u.pad!==f.pad||f.u.stun>0,dr=d&&d.u===f.u&&d.mv,x=dr?d.x:PADX[f.pad],y=dr?d.y-68:570;if(f.sh==='P'){f.cut=off;f.mx=x;f.my=y}else if(off)f.t=0;else{f.x=x;f.y=y}}
  fxBack(g.fx);
- fastArt();for(const s of[0,1]){const y=Math.max(0,...g.foes.filter(e=>e.s===s).map(e=>e.y));if(y>370){X.globalAlpha=Math.min(1,(y-370)/120)*(.45+.35*Math.sin(performance.now()/110));const G=X.createLinearGradient(0,BASE-90,0,BASE);G.addColorStop(0,'#ef444400');G.addColorStop(1,'#ef4444');X.fillStyle=G;X.fillRect(s*200+4,BASE-90,192,90);X.globalAlpha=1}}
+ for(const s of[0,1]){const y=Math.max(0,...g.foes.filter(e=>e.s===s).map(e=>e.y));if(y>370){X.globalAlpha=Math.min(1,(y-370)/120)*(.45+.35*Math.sin(performance.now()/110));const G=X.createLinearGradient(0,BASE-90,0,BASE);G.addColorStop(0,'#ef444400');G.addColorStop(1,'#ef4444');X.fillStyle=G;X.fillRect(s*200+4,BASE-90,192,90);X.globalAlpha=1}}
  for(const e of g.foes)foe(e);
  const hp=d&&(d.mv||d.orb)?padAt(d.x,d.y):-1;
 
@@ -377,6 +401,7 @@ function draw(){
  for(const u of g.units){if(d&&d.u&&d.mv&&d.u===u)continue;unit(u,PADX[u.pad],612)}
  fxDraw(g.fx.filter(f=>!f.star),1);stars();help();
  if(g.phase==='loot')lootDraw(hp);
+ if(show)return showDraw();
  if(d&&d.u&&d.mv){unit(d.u,d.x,d.y-26);const o=g.units.find(u=>u.pad===hp&&u!==d.u);if(o){const m=norm(o.m+d.u.m),busy=o.lock||d.u.lock,poor=!titanOk(g,o,d.u),ok=!busy&&!poor;if(ok)marks(m);box(60,466,280,58,14,'#000d',ok?'#facc15':'#64748b');
   if(poor){T(tt('TITAN cần đủ','TITAN needs'),130,495,16,'#e5e7eb');for(let i=0;i<STARS;i++){X.globalAlpha=i<g.stars?1:.25;T('⭐',212+i*32,495,24);X.globalAlpha=1}}
   else if(busy)T(tt('Đang hồi: đổi chỗ','Recovering: swap'),200,495,17,'#fde047');
@@ -385,7 +410,8 @@ function draw(){
  // chỉ dẫn bằng việc làm
  const L=g.log,el=g.foes.some(e=>e.el),big=g.units.find(u=>u.m.length>1);let h='';
  if(!L.merge)h=tt('Kéo robot này vào robot kia 👇','Drag one robot onto another 👇');else if(remind&&big)h=hands<TEACH_MAX||big.heat<HEAT_MIN?tt('Đang nóng lên...','Heating up...'):tt('CHẠM để tách nổ! 👇','TAP to split and blast! 👇');
- if(!h&&!L.forms.PI&&g.wave===2&&g.t<9&&!big)h=tt('Kéo robot: quái nào SÁNG là khắc được!','Drag a robot: GLOWING foes are easy prey!');
+ const nk=idle>1.2&&nudge();if(!h&&nk){if(!d)h=tt('Nhập hai robot đang SÁNG!','Merge the two GLOWING robots!');if(!(d&&d.mv)){marks(BEST[nk]);for(const u of pair(BEST[nk]))ring(PADX[u.pad],606,46+Math.sin(performance.now()/130)*3,4,'#fde047')}}
+ if(!h&&g.stars>=STARS&&!L.forms.PFI)h=tt('Đủ 3 ⭐: nhập cả ba thành TITAN!','3 ⭐ ready: merge all three into TITAN!');
  if(!h&&el&&!L.steal)h=tt('Hạ con ĐẦU ĐÀN để cướp chiêu!','Beat the LEADER to steal its power!');
  if(teach)return teachDraw();
  hand();
@@ -399,7 +425,8 @@ function hand(){if(d||g.phase==='pick'||g.phase==='lost'||g.phase==='won')return
  if(g.phase==='loot'){if(!Object.keys(g.mods).length){const u=g.units[0];go(200,250,PADX[u.pad],600)}return}
  if(!L.merge){const a=[...g.units].sort((a,b)=>a.pad-b.pad);if(a.length>1)go(PADX[a[0].pad],612,PADX[a[1].pad],612);return}
  const b=g.units.find(u=>u.m.length>1);if(remind&&hands>=TEACH_MAX&&b&&b.heat>=HEAT_MIN){const k=Math.abs(Math.sin(t*6));ring(PADX[b.pad],612,30+k*18,4,'#fde047');T('👆',PADX[b.pad]+8,628+k*8,42)}}
-function lootDraw(hp){const p=g.loot,t=g.units.find(u=>u.pad===hp);box(20,120,360,370,18,'#020617e6','#fde047',3);T(tt('CƯỚP ĐƯỢC ','STOLEN: ')+MODS[p].toUpperCase()+'!',200,152,24,'#fde047',900);
+function aheadDraw(){const K=ahead(g.wave+1),n=K.length;if(!n)return;box(20,36,360,76,16,'#020617e6','#64748b',2);T(tt('Wave tới','Next wave'),200,50,13,'#cbd5e1');K.forEach((k,i)=>{const x=200+(i-(n-1)/2)*116;pic(BEST[k],x-28,84,48);T('✔',x+2,86,16,'#4ade80',900);mini(k,x+29,86,k==='s'?44:40)})}
+function lootDraw(hp){const p=g.loot,t=g.units.find(u=>u.pad===hp);aheadDraw();box(20,120,360,370,18,'#020617e6','#fde047',3);T(tt('CƯỚP ĐƯỢC ','STOLEN: ')+MODS[p].toUpperCase()+'!',200,152,24,'#fde047',900);
  if(t){const o=g.mods[t.m],same=o&&o.p===p,m={p,lv:same?Math.min(3,o.lv+1):1};robot(t.m,200,250,2,{});modIcons([m],275,215,1.5);T(withMod(t.m,p,m.lv),200,340,20);T(tt('Đứng một mình: ','Alone: ')+MD[p][0],200,366,13,'#cbd5e1');T(tt('Khi nhập: ','Merged: ')+MD[p][1],200,387,13,'#fde68a');if(o)T(same?tt('Trùng chiêu: mạnh hơn!','Same power: stronger!'):tt('Thay chiêu '+MODS[o.p]+' đang có','Replaces '+MODS[o.p]),200,412,13,same?'#4ade80':'#fca5a5')}
  else{if(!(d&&d.orb))modIcon(p,200,235+Math.sin(performance.now()/250)*6,3);T('✔',180,302,20,'#4ade80',900);mini(PK[p],212,302,46);T(tt('Kéo chiêu vào một robot 👇','Drag it onto a robot 👇'),200,345,18,'#fff',900);T(tt('Mọi dạng có robot đó đều dùng được chiêu này','Every merge with that robot gets it too'),200,372,13,'#cbd5e1')}
  box(110,440,180,42,10,'#1e293b','#475569');T(tt('Bỏ qua, hồi 3 máu','Skip, heal 3'),200,461,13);if(d&&d.orb&&!t)modIcon(p,d.x,d.y-20,2)}
@@ -411,7 +438,7 @@ function unit(u,x,y){const n=u.m.length,hot=u.heat>=perfectAt(g),j=hot?(Math.ran
 function lesson1(){const L=g.log,top=Object.entries(g.leak).filter(([k])=>BEST[k]).sort((a,b)=>b[1]-a[1])[0],B=g.foes.find(e=>e.k==='B');
  if(L.over>=3&&L.over>=L.perfect)return{img:'<div class="bar"><i></i><b>👆</b></div>',t:tt(`Robot quá nhiệt ${L.over} lần. Thử chạm khi vạch tới ô VÀNG!`,`Overheated ${L.over} times. Try tapping when the bar hits YELLOW!`)};
  const k=B&&BEST[B.as]&&(!top||B.y>=BASE-60)?B.as:top&&top[1]>=2?top[0]:null;
- if(k&&!(L.forms[BEST[k]]>4)){const m=BEST[k];return{img:`<div class="eq"><img src="art/${m[0]}.png">+<img src="art/${m[1]}.png">→<img src="art/${m}.png"><span>✔</span><img src="art/foe-${k==='f'?'n':k}.png"${k==='f'?' style="filter:sepia(1) saturate(5) hue-rotate(-20deg)"':''} alt=""></div>`,t:B&&k===B.as?tt(`${{s:'Boss đang gọi bầy',a:'Boss đang mặc giáp',f:'Boss đang tăng tốc'}[k]}. Thử ${FORMS[m]}!`,`${{s:'The boss was calling swarms',a:'The boss was armored',f:'The boss was speeding'}[k]}. Try ${FORMS[m]}!`):tt(`${{s:'Bầy đông',a:'Quái giáp',f:'Quái chạy nhanh'}[k]} lọt qua nhiều nhất. Thử ${FORMS[m]}!`,`${{s:'Swarms',a:'Armored foes',f:'Fast foes'}[k]} got through the most. Try ${FORMS[m]}!`)}}
+ if(k&&!(L.forms[BEST[k]]>4)){const m=BEST[k];return{img:`<div class="eq"><img src="art/${m[0]}.png">+<img src="art/${m[1]}.png">→<img src="art/${m}.png"><span>✔</span><img src="art/foe-${k}.png" alt=""></div>`,t:B&&k===B.as?tt(`${{s:'Boss đang gọi bầy',a:'Boss đang mặc giáp',f:'Boss đang tăng tốc'}[k]}. Thử ${FORMS[m]}!`,`${{s:'The boss was calling swarms',a:'The boss was armored',f:'The boss was speeding'}[k]}. Try ${FORMS[m]}!`):tt(`${{s:'Bầy đông',a:'Quái giáp',f:'Quái chạy nhanh'}[k]} lọt qua nhiều nhất. Thử ${FORMS[m]}!`,`${{s:'Swarms',a:'Armored foes',f:'Fast foes'}[k]} got through the most. Try ${FORMS[m]}!`)}}
  if(L.perfect<L.split*.5)return{img:'<div class="bar"><i></i><b>👆</b></div>',t:tt(`Mới ${L.perfect}/${L.split} cú nổ hoàn hảo. Chờ tới ô VÀNG, nổ mạnh hơn nhiều!`,`Only ${L.perfect}/${L.split} perfect blasts. Wait for YELLOW, it hits much harder!`)};
  return{img:'<div class="eq">⭐⭐⭐→<img src="art/PFI.png"></div>',t:tt('Để dành TITAN cho lúc cả hai hàng cùng nguy!','Save TITAN for when both lanes are in danger!')}}
 function lostHtml(){const l=lesson1(),B=g.foes.find(e=>e.k==='B'),n=GOAL-g.wave;return `<h2 style="font-size:26px">${n&&!B?tt(`Còn ${n} wave nữa là thắng!`,`Only ${n} more wave${n>1?'s':''} to win!`):B?tt(`Boss chỉ còn ${Math.ceil(100*B.hp/B.max)}% máu!`,`Boss had only ${Math.ceil(100*B.hp/B.max)}% health left!`):tt('Suýt thắng rồi!','So close!')}</h2>${l.img}<p style="font-size:17px;color:#fde68a">${l.t}</p><button onclick="$('re').click()">↻ ${tt('Chơi lại','Play again')}</button>`}
@@ -419,9 +446,9 @@ window.doPick=i=>{sfx('tap');pick(g,i)};
 window.SFX=sfx;
 function ui(){juice(g.ev);audioFrame();$('stat').textContent=`❤️ ${Math.ceil(g.lives)}   Wave ${g.wave}/${GOAL}`;const L=g.log;
  if(!PLAYTEST||QS.get('debug'))$('hud').textContent=`Đo: nhập ${L.merge} · nổ ${L.split} (hoàn hảo ${L.perfect}) · quá nhiệt ${L.over} · tách sớm ${L.early} · cướp ${L.steal} · lọt chiêu ${L.miss} · dạng đã dùng ${Object.keys(L.forms).length}/4 · ${Math.floor(g.total)}s`;
- if(g.phase==='pick')overlay('p'+g.wave,'<h2>'+tt('Qua wave '+g.wave+'! Chọn một:','Wave '+g.wave+' cleared! Pick one:')+'</h2>'+g.opts.map((o,i)=>`<button onclick="doPick(${i})">${o[1]}</button>`).join(''));
+ if(g.phase==='pick')overlay('p'+g.wave,'<h2>'+tt('Qua wave '+g.wave+'! Chọn một:','Wave '+g.wave+' cleared! Pick one:')+'</h2>'+g.opts.map((o,i)=>`<button onclick="doPick(${i})">${o[1]}</button>`).join('')+`<p style="margin:14px 0 2px;color:#cbd5e1">${tt('Wave tới','Next wave')}</p><div class="eq ahead">${ahead(g.wave+1).map(k=>`<img src="art/${BEST[k]}.png"><span>✔</span><img src="art/foe-${k}.png">`).join('<i></i>')}</div>`);
  else if(g.phase==='lost')overlay('l',lostHtml());
  else if(g.phase==='won')overlay('w',`<h2 style="font-size:40px;color:#fde047">${tt('THẮNG!','YOU WIN!')}</h2><p style="font-size:44px">${'❤️'.repeat(Math.max(1,Math.ceil(g.lives/5)))}</p><p>${tt(`Còn ${Math.ceil(g.lives)} máu · Nổ hoàn hảo ${L.perfect} lần`,`${Math.ceil(g.lives)} lives left · ${L.perfect} perfect blasts`)}</p><button onclick="$('re').click()">↻ ${tt('Chơi lại','Play again')}</button>`);
  else overlay('')}
-run(x=>{lesson();if(!teach)step(g,x)},draw,ui);
+run(x=>{lesson();guide(x);if(!teach&&!show)step(g,x)},draw,ui);
 </script></body></html>
